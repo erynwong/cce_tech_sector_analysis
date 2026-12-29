@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNESCO GERD Interactive Graph</title>
+
+    <!-- parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <!-- chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- css style -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="layout">
+        <!-- filter sidebar -->
+        <aside class="sidebar">
+            <div class="header">
+                <h2>Filter by Country</h2>
+            </div>
+            <div id="name-list"></div>
+            <div class="controls">
+                <button type="button" id="select-all">Select all</button>
+                <button type="button" id="clear-all">Clear</button>
+                <label><input type="checkbox" id="total-toggle">Cumulative</label>
+            </div>
+        </aside>
+        <main>
+            <p id="status" role="alert"></p>
+            <div id="charts"></div>
+        </main>
+    </div>
+    <!-- js script -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
