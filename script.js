@@ -1,14 +1,45 @@
 // graph aestheics 
 Chart.defaults.font.family = 'monospace'
 Chart.defaults.font.weight = 'bolder';
+const palette = [
+    '#ad2a2a',
+    '#c61120',
+    '#cf5314',
+    '#e88c3b',
+    '#e8bd3b',
+    '#cdc961',
+    '#96cc33',
+    '#21a51a',
+    '#377d34',
+    '#45c496',
+    '#17a2b8',
+    '#83abec',
+    '#4da3ee',
+    '#2958b6',
+    '#5c38dc',
+    '#7f3fd8',
+    '#9b59b6',
+    '#b659ad',
+    '#db7bbe',
+    '#eaa7c9',
+];
 
 // possible indicators
 const indicators = [
     { column: 'rd_fte', label: 'R&D Full-time Researchers' },
     { column: 'rd_hc', label: 'R&D Headcount' },
-    { column: 'gerd', label: 'GERD' }
+    { column: 'gerd', label: 'GERD' },
+    { column: 'ict_sv', label: 'ICT_SV' },
+    { column: 'ict_sp', label: 'ICT_SP' },
+    { column: 'ict_gp', label: 'ICT_GP' }
 
 ];
+
+// assign colors
+const colorFor = name => {
+    const names = [...document.querySelectorAll('#name-list input')].map(box => box.value);
+    return palette[names.indexOf(name) % palette.length];
+};
 
 let allData = [];
 const isoFor = name => allData.find(row => row.name === name)?.iso || name;
@@ -41,6 +72,7 @@ function buildNameList(names) {
     });
 }
 
+// chart customization
 function buildCharts() {
     indicators.forEach(indicator => {
         const box = document.createElement('div');
@@ -63,12 +95,14 @@ function buildCharts() {
                         color: '#1c1c1c',
                         font: { size: 15 }
                     },
-                    legend: { position: 'right', labels: { boxWidth: 12 } }
+                    legend: { position: 'right', labels: { boxWidth: 12 } },
+
                 },
                 scales: {
                     x: { title: { display: true, text: 'Year' } },
                     y: { title: { display: true, text: indicator.label } }
-                }
+                },
+
             }
         });
     });
@@ -78,6 +112,7 @@ function makeLine(label, data, color) {
     return { label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 1, spanGaps: true };
 }
 
+// apply charts to all indicators
 function updateCharts() {
     const checked = [...document.querySelectorAll('#name-list input:checked')].map(box => box.value);
     const isTotal = document.getElementById('total-toggle').checked;
@@ -90,9 +125,9 @@ function updateCharts() {
             ? [makeLine('Combined total', years.map(year => rows
                 .filter(row => row.year === year)
                 .reduce((sum, row) => sum + row[column], 0)), '#45c496')]
-            : checked.map((name, i) => {
+            : checked.map(name => {
                 const byYear = new Map(rows.filter(row => row.name === name).map(row => [row.year, row[column]]));
-                return makeLine(isoFor(name), years.map(year => byYear.get(year) ?? null), `hsl(${(i * 137.5 + 210) % 360}, 65%, 45%)`);
+                return makeLine(isoFor(name), years.map(year => byYear.get(year) ?? null), colorFor(name));
             });
 
         chart.data = { labels: years, datasets };
@@ -101,7 +136,7 @@ function updateCharts() {
 }
 
 async function init() {
-    allData = await loadData('unesco_merged.csv');
+    allData = await loadData('full.csv');
     if (!allData.length) throw new Error('No usable rows. Check for name and year columns.');
 
     buildNameList([...new Set(allData.map(row => row.name))].sort());
